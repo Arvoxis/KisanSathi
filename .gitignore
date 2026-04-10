@@ -1,0 +1,38 @@
+# ── macOS artifacts ─────────────────────────────────────────────────────────
+__MACOSX/
+.DS_Store
+
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.env
+
+# ── Large training artifacts (use the exported .tflite instead) ─────────────
+Fasaldoc/fasaldoc_final.keras
+CropSug/model.keras
+CropSug/label_encoder.pkl
+CropSug/Crop_recommendation.csv
+Fasaldoc/Disease_CNN.ipynb
+CropSug/Crop_Suggestion.ipynb
+
+# ── Android build outputs ────────────────────────────────────────────────────
+KisanSathiApp/.gradle/
+KisanSathiApp/app/build/
+KisanSathiApp/build/
+KisanSathiApp/local.properties
+*.iml
+.idea/
+
+# ── Expo / Node (preview only, not part of the native app) ──────────────────
+KisanSathiApp/expo-preview/node_modules/
+KisanSathiApp/expo-preview/.expo/
+
+# ── Federated learning outputs ───────────────────────────────────────────────
+ChunniMunni_temp/backend/federated/accuracy_graph.png
