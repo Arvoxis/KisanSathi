@@ -1,0 +1,122 @@
+[
+  {
+    "scheme_name": "PM-KISAN",
+    "eligibility": "Small farmers with land in their name",
+    "benefits": "₹6000 per year in 3 installments directly in bank",
+    "how_to_apply": "Online or at CSC center",
+    "documents_required": "Aadhaar card, bank passbook, land records",
+    "application_steps": "1. Go to CSC or website 2. Fill form 3. Submit documents 4. Get approval",
+    "real_life_use": "Helps buy seeds, fertilizers and daily farming needs",
+    "state": "All",
+    "crop_type": "All",
+    "land_size_filter": "Up to 2 hectares"
+  },
+  {
+    "scheme_name": "PM Fasal Bima Yojana",
+    "eligibility": "Farmers growing crops",
+    "benefits": "Compensation if crop is damaged by flood, drought, pests",
+    "how_to_apply": "Bank or online",
+    "documents_required": "Aadhaar, land details, crop details, bank account",
+    "application_steps": "1. Visit bank 2. Fill insurance form 3. Pay small premium 4. Claim if crop fails",
+    "real_life_use": "Protects farmer from big losses during bad weather",
+    "state": "All",
+    "crop_type": "All",
+    "land_size_filter": "All"
+  },
+  {
+    "scheme_name": "Soil Health Card",
+    "eligibility": "All farmers",
+    "benefits": "Free soil testing and fertilizer advice",
+    "how_to_apply": "Agriculture office",
+    "documents_required": "Land details",
+    "application_steps": "1. Give soil sample 2. Lab test 3. Get report",
+    "real_life_use": "Improves crop yield and reduces fertilizer cost",
+    "state": "All",
+    "crop_type": "All",
+    "land_size_filter": "All"
+  },
+  {
+    "scheme_name": "Kisan Credit Card",
+    "eligibility": "Farmers with land",
+    "benefits": "Loan at low interest",
+    "how_to_apply": "Bank",
+    "documents_required": "Aadhaar, land proof, bank account",
+    "application_steps": "1. Go to bank 2. Apply for KCC 3. Get card 4. Use for farming expenses",
+    "real_life_use": "Helps avoid moneylenders and high interest loans",
+    "state": "All",
+    "crop_type": "All",
+    "land_size_filter": "All"
+  },
+  {
+    "scheme_name": "PM Krishi Sinchai Yojana",
+    "eligibility": "Farmers needing irrigation",
+    "benefits": "Subsidy for drip and sprinkler systems",
+    "how_to_apply": "Agriculture office",
+    "documents_required": "Land records, Aadhaar",
+    "application_steps": "1. Apply at office 2. Install system 3. Get subsidy",
+    "real_life_use": "Saves water and increases crop production",
+    "state": "All",
+    "crop_type": "All",
+    "land_size_filter": "Small & Medium"
+  },
+  {
+    "scheme_name": "PM Kisan Maandhan Yojana",
+    "eligibility": "Farmers below 2 hectares",
+    "benefits": "₹3000 monthly pension after age 60",
+    "how_to_apply": "CSC center",
+    "documents_required": "Aadhaar, bank account",
+    "application_steps": "1. Register 2. Pay small monthly amount 3. Get pension later",
+    "real_life_use": "Provides security in old age",
+    "state": "All",
+    "crop_type": "All",
+    "land_size_filter": "Up to 2 hectares"
+  },
+  {
+    "scheme_name": "e-NAM",
+    "eligibility": "Farmers selling crops",
+    "benefits": "Sell crops online at better price",
+    "how_to_apply": "Mandi or online",
+    "documents_required": "Aadhaar, bank details",
+    "application_steps": "1. Register 2. List crops 3. Sell to buyers",
+    "real_life_use": "Removes middlemen and increases profit",
+    "state": "All",
+    "crop_type": "All",
+    "land_size_filter": "All"
+  },
+  {
+    "scheme_name": "National Food Security Mission",
+    "eligibility": "Farmers growing rice, wheat, pulses",
+    "benefits": "Free or subsidized seeds and inputs",
+    "how_to_apply": "Agriculture office",
+    "documents_required": "Land details",
+    "application_steps": "1. Apply 2. Receive seeds/support",
+    "real_life_use": "Improves productivity and income",
+    "state": "All",
+    "crop_type": "Rice/Wheat/Pulses",
+    "land_size_filter": "All"
+  },
+  {
+    "scheme_name": "Rythu Bandhu",
+    "eligibility": "Farmers in Telangana",
+    "benefits": "Money per acre for farming",
+    "how_to_apply": "State govt",
+    "documents_required": "Land records",
+    "application_steps": "Automatic based on land records",
+    "real_life_use": "Helps before crop season expenses",
+    "state": "Telangana",
+    "crop_type": "All",
+    "land_size_filter": "All"
+  },
+  {
+    "scheme_name": "KALIA Scheme",
+    "eligibility": "Small farmers in Odisha",
+    "benefits": "Financial help + insurance",
+    "how_to_apply": "State govt",
+    "documents_required": "Aadhaar, land details",
+    "application_steps": "Register via govt office",
+    "real_life_use": "Supports poor farmers financially",
+    "state": "Odisha",
+    "crop_type": "All",
+    "land_size_filter": "Small"
+  }
+]
