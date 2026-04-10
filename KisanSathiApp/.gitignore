@@ -57,11 +57,11 @@ __pycache__/
 .ipynb_checkpoints/
 
 # ─────────────────────────────────────────
-# 🤖 ML Models (optional - comment if needed)
+# 🤖 ML Models (training artifacts only)
+# app/src/main/assets/*.tflite are intentionally tracked
 # ─────────────────────────────────────────
 *.h5
 *.keras
-*.tflite
 *.pt
 *.pth
 

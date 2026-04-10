@@ -1,40 +1,95 @@
-import React from 'react';
-import { StatusBar } from 'expo-status-bar';
+import React, { useState, useEffect } from 'react';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { SplashScreen } from './src/screens/SplashScreen';
+import { LoginScreen } from './src/screens/LoginScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
-import { WeatherScreen } from './src/screens/WeatherScreen';
-import { MarketScreen } from './src/screens/MarketScreen';
+import { ScanScreen } from './src/screens/ScanScreen';
+import { ResultScreen } from './src/screens/ResultScreen';
 import { CropSuggestionScreen } from './src/screens/CropSuggestionScreen';
-import { GovtSchemesScreen } from './src/screens/GovtSchemesScreen';
-import { CropRiskScreen } from './src/screens/CropRiskScreen';
-import { FasalPlannerScreen } from './src/screens/FasalPlannerScreen';
-import { FasalDocScreen } from './src/screens/FasalDocScreen';
-import { ChatbotScreen } from './src/screens/ChatbotScreen';
-import { SettingsScreen } from './src/screens/SettingsScreen';
+import { KisanSahayakScreen } from './src/screens/KisanSahayakScreen';
+import { Colors } from './src/theme/colors';
 
 const Stack = createNativeStackNavigator();
 
+type AppState = 'loading' | 'splash' | 'login' | 'home';
+
 export default function App() {
+  const [appState, setAppState] = useState<AppState>('loading');
+  const [userName, setUserName] = useState('Kisan');
+
+  useEffect(() => { checkAuth(); }, []);
+
+  const checkAuth = async () => {
+    try {
+      const isLoggedIn = await AsyncStorage.getItem('kisansathi_logged_in');
+      setAppState('splash');
+    } catch {
+      setAppState('splash');
+    }
+  };
+
+  const handleSplashFinish = async () => {
+    const isLoggedIn = await AsyncStorage.getItem('kisansathi_logged_in');
+    if (isLoggedIn === 'true') {
+      const storedName = await AsyncStorage.getItem('kisansathi_user_name');
+      setUserName(storedName || 'Kisan');
+      setAppState('home');
+    } else {
+      setAppState('login');
+    }
+  };
+
+  const handleLogin = async () => {
+    const storedName = await AsyncStorage.getItem('kisansathi_user_name');
+    setUserName(storedName || 'Kisan');
+    setAppState('home');
+  };
+
+  const handleLogout = () => {
+    setUserName('Kisan');
+    setAppState('login');
+  };
+
+  if (appState === 'loading') {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={Colors.PrimaryGreen} />
+      </View>
+    );
+  }
+
+  if (appState === 'splash') {
+    return <SplashScreen onFinish={handleSplashFinish} />;
+  }
+
+  if (appState === 'login') {
+    return <LoginScreen onLogin={handleLogin} />;
+  }
+
   return (
     <NavigationContainer>
-      <StatusBar style="light" />
       <Stack.Navigator
         initialRouteName="Home"
-        screenOptions={{ headerShown: false }}
+        screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
       >
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Weather" component={WeatherScreen} />
-        <Stack.Screen name="Market" component={MarketScreen} />
+        <Stack.Screen
+          name="Home"
+          component={HomeScreen}
+          initialParams={{ userName, onLogout: handleLogout }}
+        />
+        <Stack.Screen name="Scan" component={ScanScreen} />
+        <Stack.Screen name="Result" component={ResultScreen} options={{ animation: 'fade_from_bottom' }} />
         <Stack.Screen name="CropSuggestion" component={CropSuggestionScreen} />
-        <Stack.Screen name="GovtSchemes" component={GovtSchemesScreen} />
-        <Stack.Screen name="CropRisk" component={CropRiskScreen} />
-        <Stack.Screen name="FasalPlanner" component={FasalPlannerScreen} />
-        <Stack.Screen name="FasalDoc" component={FasalDocScreen} />
-        <Stack.Screen name="Chatbot" component={ChatbotScreen} />
-        <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="KisanSahayak" component={KisanSahayakScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.Background },
+});

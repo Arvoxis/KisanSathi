@@ -5,6 +5,9 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -36,14 +39,16 @@ data class FeatureItem(
 fun HomeScreen(
     onNavigate: (String) -> Unit
 ) {
-    // Demo flow: 3 core screens only
-    val heroFeature = remember {
-        FeatureItem("📷", "FasalDoc", "फसलडॉक", "AI Plant Disease Scanner — Scan a leaf, get instant diagnosis + remedy in Hindi", "AI पौधा रोग स्कैनर — पत्ती स्कैन करें, हिंदी में तुरंत निदान + उपचार पाएं", Screen.FasalDoc.route, listOf(Color(0xFFE91E63), Color(0xFFF48FB1)))
-    }
-    val supportingFeatures = remember {
+    val features = remember {
         listOf(
-            FeatureItem("🌦", "Weather", "मौसम", "7-day forecast & alerts", "7 दिन का पूर्वानुमान", Screen.Weather.route, listOf(RainyBlue, Color(0xFF90CAF9))),
-            FeatureItem("⚠️", "Crop Risk", "फसल जोखिम", "Risk score for your crop", "फसल जोखिम स्कोर", Screen.CropRisk.route, listOf(WarningOrange, Color(0xFFFFCC80))),
+            FeatureItem("🌱", "Smart Crop", "स्मार्ट फसल", "Get crop suggestions", "फसल सुझाव पाएं", Screen.CropSuggestion.route, listOf(PrimaryGreen, PrimaryGreenLight)),
+            FeatureItem("🌦", "Weather", "मौसम", "7-day forecast", "7 दिन का पूर्वानुमान", Screen.Weather.route, listOf(RainyBlue, Color(0xFF90CAF9))),
+            FeatureItem("📈", "Market", "बाज़ार", "Crop prices today", "आज की फसल कीमतें", Screen.Market.route, listOf(AccentYellow, AccentYellowLight)),
+            FeatureItem("🏛", "Govt Schemes", "सरकारी योजनाएं", "Benefits & subsidies", "लाभ और सब्सिडी", Screen.GovtSchemes.route, listOf(Color(0xFF5C6BC0), Color(0xFF9FA8DA))),
+            FeatureItem("⚠️", "Crop Risk", "फसल जोखिम", "Risk assessment", "जोखिम मूल्यांकन", Screen.CropRisk.route, listOf(WarningOrange, Color(0xFFFFCC80))),
+            FeatureItem("💰", "Fasal Planner", "फसल प्लानर", "Compare crops", "फसलों की तुलना", Screen.FasalPlanner.route, listOf(SuccessGreen, SecondaryGreen)),
+            FeatureItem("📷", "FasalDoc", "फसलडॉक", "Scan plant disease", "पौधे की बीमारी स्कैन", Screen.FasalDoc.route, listOf(Color(0xFFE91E63), Color(0xFFF48FB1))),
+            FeatureItem("🎤", "Kisan Sahayak", "किसान सहायक", "AI Chatbot", "AI चैटबॉट", Screen.Chatbot.route, listOf(Color(0xFF00BCD4), Color(0xFF80DEEA)))
         )
     }
 
@@ -142,7 +147,7 @@ fun HomeScreen(
                 }
             }
 
-            // Section header
+            // Settings gear
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -171,46 +176,27 @@ fun HomeScreen(
                 }
             }
 
-            // Hero feature card — FasalDoc
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp)
+            // Feature grid
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f)
             ) {
-                FeatureCard(
-                    emoji = heroFeature.emoji,
-                    title = if (isHindi) heroFeature.titleHindi else heroFeature.title,
-                    description = if (isHindi) heroFeature.descriptionHindi else heroFeature.description,
-                    gradientColors = heroFeature.gradientColors,
-                    onClick = { onNavigate(heroFeature.route) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(130.dp)
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Supporting features row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    supportingFeatures.forEach { feature ->
-                        FeatureCard(
-                            emoji = feature.emoji,
-                            title = if (isHindi) feature.titleHindi else feature.title,
-                            description = if (isHindi) feature.descriptionHindi else feature.description,
-                            gradientColors = feature.gradientColors,
-                            onClick = { onNavigate(feature.route) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(110.dp)
-                        )
-                    }
+                items(features) { feature ->
+                    FeatureCard(
+                        emoji = feature.emoji,
+                        title = if (isHindi) feature.titleHindi else feature.title,
+                        description = if (isHindi) feature.descriptionHindi else feature.description,
+                        gradientColors = feature.gradientColors,
+                        onClick = { onNavigate(feature.route) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(80.dp))
             }
+
+            Spacer(modifier = Modifier.height(80.dp))
         }
 
         // Floating voice button
