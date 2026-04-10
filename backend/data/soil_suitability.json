@@ -1,0 +1,30 @@
+{
+  "pune": {
+    "Tomato": 82, "Potato": 70, "Onion": 88, "Soybean": 85,
+    "Cotton": 78, "Wheat": 65, "Rice": 55, "Maize": 75,
+    "Corn": 75, "Corn (Maize)": 75, "Sugarcane": 72, "Grape": 80,
+    "Apple": 40, "Orange": 70, "Pepper": 78, "Bell Pepper": 78,
+    "Squash": 80, "Strawberry": 60, "Soybean": 85, "default": 70
+  },
+  "wardha": {
+    "Tomato": 75, "Potato": 65, "Onion": 72, "Soybean": 90,
+    "Cotton": 92, "Wheat": 70, "Rice": 60, "Maize": 80,
+    "Corn": 80, "Corn (Maize)": 80, "Sugarcane": 68, "Grape": 65,
+    "Apple": 35, "Orange": 60, "Pepper": 72, "Bell Pepper": 72,
+    "Squash": 75, "Strawberry": 55, "default": 72
+  },
+  "nagpur": {
+    "Tomato": 72, "Potato": 62, "Onion": 75, "Soybean": 82,
+    "Cotton": 88, "Wheat": 68, "Rice": 58, "Maize": 78,
+    "Corn": 78, "Corn (Maize)": 78, "Sugarcane": 65, "Grape": 70,
+    "Apple": 38, "Orange": 92, "Pepper": 74, "Bell Pepper": 74,
+    "Squash": 72, "Strawberry": 58, "default": 70
+  },
+  "default": {
+    "Tomato": 70, "Potato": 65, "Onion": 70, "Soybean": 75,
+    "Cotton": 72, "Wheat": 68, "Rice": 60, "Maize": 72,
+    "Corn": 72, "Corn (Maize)": 72, "Sugarcane": 65, "Grape": 65,
+    "Apple": 50, "Orange": 65, "Pepper": 70, "Bell Pepper": 70,
+    "Squash": 70, "Strawberry": 60, "default": 65
+  }
+}

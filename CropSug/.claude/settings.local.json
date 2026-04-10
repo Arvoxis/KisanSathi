@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /tmp/Chunni-Munni/Model/cropsuggestion)",
+      "Bash(cp /c/Users/Raksh/OneDrive/Desktop/KisanSathi/CropSug/* /tmp/Chunni-Munni/Model/cropsuggestion/)",
+      "Bash(gh auth:*)",
+      "Bash(git clone:*)",
+      "Bash(mkdir -p \"C:/Users/Raksh/OneDrive/Desktop/KisanSathi/ChunniMunni_temp/models/cropsuggestion\")",
+      "Bash(cp \"C:/Users/Raksh/OneDrive/Desktop/KisanSathi/CropSug/crop_model_int8.tflite\" \"C:/Users/Raksh/OneDrive/Desktop/KisanSathi/CropSug/Crop_recommendation.csv\" \"C:/Users/Raksh/OneDrive/Desktop/KisanSathi/CropSug/Crop_Suggestion.ipynb\" \"C:/Users/Raksh/OneDrive/Desktop/KisanSathi/CropSug/label_encoder.pkl\" \"C:/Users/Raksh/OneDrive/Desktop/KisanSathi/CropSug/label_map.json\" \"C:/Users/Raksh/OneDrive/Desktop/KisanSathi/CropSug/model.keras\" \"C:/Users/Raksh/OneDrive/Desktop/KisanSathi/ChunniMunni_temp/models/cropsuggestion/\")"
+    ]
+  }
+}

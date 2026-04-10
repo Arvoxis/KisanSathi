@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ── macOS artifacts ─────────────────────────────────────────────────────────
 __MACOSX/
 .DS_Store
@@ -36,3 +37,28 @@ KisanSathiApp/expo-preview/.expo/
 
 # ── Federated learning outputs ───────────────────────────────────────────────
 ChunniMunni_temp/backend/federated/accuracy_graph.png
+=======
+# Local environment files
+.env
+backend/.env
+
+# Virtual environments
+venv/
+backend/venv/
+.venv/
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+>>>>>>> f78dcee12a630d36c752d265971be7f9a4bfe947
