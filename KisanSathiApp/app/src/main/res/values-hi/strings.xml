@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">किसानसाथी</string>
+    <string name="greeting">नमस्ते किसान 👨‍🌾</string>
+    <string name="sync_status">अंतिम सिंक: %1$s</string>
+
+    <!-- Features -->
+    <string name="feature_crop_suggestion">स्मार्ट फसल सुझाव</string>
+    <string name="feature_weather">मौसम अलर्ट</string>
+    <string name="feature_market">बाज़ार रुझान</string>
+    <string name="feature_schemes">सरकारी योजनाएं</string>
+    <string name="feature_risk">फसल जोखिम स्कोर</string>
+    <string name="feature_planner">फसल प्लानर</string>
+    <string name="feature_fasaldoc">फसलडॉक</string>
+    <string name="feature_chatbot">किसान सहायक</string>
+
+    <!-- Descriptions -->
+    <string name="desc_crop_suggestion">फसल सुझाव पाएं</string>
+    <string name="desc_weather">7 दिन का पूर्वानुमान</string>
+    <string name="desc_market">आज की फसल कीमतें</string>
+    <string name="desc_schemes">लाभ और सब्सिडी</string>
+    <string name="desc_risk">जोखिम मूल्यांकन</string>
+    <string name="desc_planner">फसलों की तुलना करें</string>
+    <string name="desc_fasaldoc">पौधे की बीमारी स्कैन करें</string>
+    <string name="desc_chatbot">AI चैटबॉट</string>
+
+    <!-- Common -->
+    <string name="back">वापस</string>
+    <string name="search">खोजें</string>
+    <string name="submit">भेजें</string>
+    <string name="scan_plant">पौधा स्कैन करें</string>
+    <string name="scan_again">दूसरा पौधा स्कैन करें</string>
+    <string name="send">भेजें</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="language">भाषा</string>
+    <string name="voice_assistant">वॉइस असिस्टेंट</string>
+    <string name="sync_now">अभी सिंक करें</string>
+    <string name="about">किसानसाथी के बारे में</string>
+
+    <!-- Seasons -->
+    <string name="kharif">खरीफ</string>
+    <string name="rabi">रबी</string>
+    <string name="zaid">ज़ायद</string>
+
+    <!-- Risk levels -->
+    <string name="low_risk">कम जोखिम</string>
+    <string name="moderate_risk">मध्यम जोखिम</string>
+    <string name="high_risk">अधिक जोखिम</string>
+</resources>

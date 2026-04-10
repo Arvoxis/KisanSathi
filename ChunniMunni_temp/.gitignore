@@ -1,0 +1,36 @@
+# ── Environment variables ────────────────────────────────────────────────────
+.env
+backend/.env
+
+# ── Virtual environments ─────────────────────────────────────────────────────
+venv/
+backend/venv/
+.venv/
+
+# ── Python cache and build artifacts ─────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+dist/
+
+# ── Large ML training artifacts (use exported .tflite instead) ───────────────
+backend/data/model.keras
+backend/data/label_encoder.pkl
+backend/data/Crop_recommendation.csv
+backend/data/Crop_Suggestion.ipynb
+backend/data/crop_model_int8.tflite
+backend/data/label_map.json
+
+# ── Federated learning outputs ───────────────────────────────────────────────
+backend/federated/*.png
+backend/federated/*.log
+
+# ── OS / editor ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
