@@ -1,4 +1,4 @@
-# KisanSathi — Chunni Munni 🌾
+# KisanSathi 🌾
 **FantomCode 2026** | Offline-first AI crop disease detection + risk scoring for Indian farmers
 
 ---
