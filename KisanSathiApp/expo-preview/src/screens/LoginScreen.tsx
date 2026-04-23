@@ -20,6 +20,7 @@ export const LoginScreen = ({ onLogin }: LoginScreenProps) => {
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [generatedOtp, setGeneratedOtp] = useState('');
+  const [otpVisible, setOtpVisible] = useState(false);
 
   const validatePhone = (num: string) => /^[6-9]\d{9}$/.test(num);
 
@@ -34,7 +35,7 @@ export const LoginScreen = ({ onLogin }: LoginScreenProps) => {
     setTimeout(() => {
       setLoading(false);
       setStep('otp');
-      Alert.alert('OTP Sent', `Your OTP is: ${code}\n(Shown here for demo)`);
+      setOtpVisible(true);
     }, 1000);
   };
 
@@ -132,6 +133,9 @@ export const LoginScreen = ({ onLogin }: LoginScreenProps) => {
             <Text style={styles.subLabel}>
               Sent to +91 {phone.slice(0, 3)}***{phone.slice(7)}
             </Text>
+            {otpVisible && (
+              <Text style={styles.otpHint}>Demo OTP: <Text style={{ fontWeight: '700', color: Colors.PrimaryGreen }}>{generatedOtp}</Text></Text>
+            )}
             <TextInput
               style={styles.otpInput}
               value={otp}
@@ -273,6 +277,7 @@ const styles = StyleSheet.create({
   buttonDisabled: { backgroundColor: '#B0BEC5' },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   linkText: { color: Colors.PrimaryGreen, fontSize: 14, textAlign: 'center' },
+  otpHint: { fontSize: 13, color: Colors.TextSecondary, marginBottom: 8, textAlign: 'center' },
   terms: {
     position: 'absolute',
     bottom: Platform.OS === 'ios' ? 40 : 24,

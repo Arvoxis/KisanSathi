@@ -1,105 +1,131 @@
 package com.kisansathi.app.ml
 
+import android.content.Context
 import android.graphics.Bitmap
 import com.kisansathi.app.domain.model.PlantDiagnosis
 import com.kisansathi.app.domain.model.RiskLevel
-import kotlin.random.Random
+import org.json.JSONObject
+import org.tensorflow.lite.Interpreter
+import java.io.FileInputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.channels.FileChannel
 
 /**
- * Mock plant disease diagnosis engine.
+ * Real TFLite plant disease diagnosis engine.
  *
- * In production, this would load a TFLite model from assets and run
- * real inference. For the demo, it returns realistic hardcoded results.
- *
- * To integrate a real model:
- * 1. Place your model.tflite in app/src/main/assets/
- * 2. Place labels.txt alongside it
- * 3. Replace the diagnose() method with actual TFLite inference
+ * Model:  fasaldoc.tflite  (MobileNetV2, 224x224x3 FLOAT32, 38-class softmax)
+ * Assets: fasaldoc.tflite, labels.txt, disease_remedy.json
  */
-class PlantDiagnosisEngine {
+class PlantDiagnosisEngine(private val context: Context) {
 
-    private val diseases = listOf(
-        PlantDiagnosis(
-            diseaseName = "Late Blight",
-            diseaseNameHindi = "पछेती अंगमारी",
-            confidence = 0.92f,
-            remedy = "Apply Mancozeb 75% WP @ 2.5g/L or Metalaxyl + Mancozeb @ 2.5g/L. Spray at 7-10 day intervals.",
-            remedyHindi = "मैंकोज़ेब 75% WP @ 2.5 ग्राम/लीटर या मेटालैक्सिल + मैंकोज़ेब @ 2.5 ग्राम/लीटर लगाएं। 7-10 दिन के अंतराल पर छिड़काव करें।",
-            dosage = "2.5g per litre of water",
-            dosageHindi = "2.5 ग्राम प्रति लीटर पानी",
-            severity = RiskLevel.HIGH
-        ),
-        PlantDiagnosis(
-            diseaseName = "Powdery Mildew",
-            diseaseNameHindi = "चूर्णिल फफूंदी",
-            confidence = 0.87f,
-            remedy = "Apply Sulphur 80% WP @ 3g/L or Karathane @ 1ml/L. Remove infected leaves.",
-            remedyHindi = "सल्फर 80% WP @ 3 ग्राम/लीटर या कैरेथेन @ 1 मिली/लीटर लगाएं। संक्रमित पत्तियाँ हटाएं।",
-            dosage = "3g Sulphur per litre of water",
-            dosageHindi = "3 ग्राम सल्फर प्रति लीटर पानी",
-            severity = RiskLevel.MODERATE
-        ),
-        PlantDiagnosis(
-            diseaseName = "Bacterial Leaf Spot",
-            diseaseNameHindi = "जीवाणु पत्ती धब्बा",
-            confidence = 0.78f,
-            remedy = "Apply Copper Oxychloride @ 3g/L. Avoid overhead irrigation. Remove and destroy infected leaves.",
-            remedyHindi = "कॉपर ऑक्सीक्लोराइड @ 3 ग्राम/लीटर लगाएं। ऊपर से सिंचाई से बचें। संक्रमित पत्तियाँ हटाकर नष्ट करें।",
-            dosage = "3g Copper Oxychloride per litre",
-            dosageHindi = "3 ग्राम कॉपर ऑक्सीक्लोराइड प्रति लीटर",
-            severity = RiskLevel.MODERATE
-        ),
-        PlantDiagnosis(
-            diseaseName = "Rust",
-            diseaseNameHindi = "रतुआ",
-            confidence = 0.85f,
-            remedy = "Apply Propiconazole 25% EC @ 1ml/L or Mancozeb @ 2.5g/L. Early detection is key.",
-            remedyHindi = "प्रोपिकोनाज़ोल 25% EC @ 1 मिली/लीटर या मैंकोज़ेब @ 2.5 ग्राम/लीटर लगाएं। जल्दी पहचान महत्वपूर्ण है।",
-            dosage = "1ml per litre of water",
-            dosageHindi = "1 मिली प्रति लीटर पानी",
-            severity = RiskLevel.HIGH
-        ),
-        PlantDiagnosis(
-            diseaseName = "Healthy Plant",
-            diseaseNameHindi = "स्वस्थ पौधा",
-            confidence = 0.95f,
-            remedy = "No treatment needed. Continue regular care and monitoring.",
-            remedyHindi = "कोई उपचार आवश्यक नहीं। नियमित देखभाल और निगरानी जारी रखें।",
-            dosage = "N/A",
-            dosageHindi = "लागू नहीं",
-            severity = RiskLevel.LOW
-        )
-    )
+    private val interpreter: Interpreter
+    private val labels: List<String>
+    private val remedyData: JSONObject
 
-    /**
-     * Diagnose a plant image.
-     * In production: preprocess bitmap → run TFLite interpreter → post-process results
-     * Demo mode: returns a random realistic diagnosis
-     */
-    fun diagnose(bitmap: Bitmap?): PlantDiagnosis {
-        // In production, you would:
-        // 1. Resize bitmap to model input size (e.g., 224x224)
-        // 2. Convert to ByteBuffer with proper normalization
-        // 3. Run interpreter.run(inputBuffer, outputBuffer)
-        // 4. Map output indices to labels
-        // 5. Return highest confidence result
-
-        // Demo: return a random disease with slight confidence variation
-        val disease = diseases[Random.nextInt(diseases.size)]
-        val confidenceVariation = Random.nextFloat() * 0.1f - 0.05f
-        return disease.copy(
-            confidence = (disease.confidence + confidenceVariation).coerceIn(0.5f, 0.99f)
-        )
+    init {
+        val options = Interpreter.Options().apply { setNumThreads(4) }
+        interpreter = Interpreter(loadModelFile(), options)
+        labels      = loadLabels()
+        remedyData  = loadRemedyData()
     }
 
-    /**
-     * Check if ML model is available (for production use)
-     */
-    fun isModelLoaded(): Boolean = true // Always true in demo mode
+    fun diagnose(bitmap: Bitmap?): PlantDiagnosis {
+        if (bitmap == null) return fallbackDiagnosis()
+
+        val scaled      = Bitmap.createScaledBitmap(bitmap, INPUT_SIZE, INPUT_SIZE, true)
+        val inputBuffer = bitmapToByteBuffer(scaled)
+        val output      = Array(1) { FloatArray(NUM_CLASSES) }
+        interpreter.run(inputBuffer, output)
+
+        val scores     = output[0]
+        val classIndex = scores.indices.maxByOrNull { scores[it] } ?: 0
+        val confidence = scores[classIndex]
+        return buildDiagnosis(classIndex, confidence)
+    }
+
+    private fun bitmapToByteBuffer(bitmap: Bitmap): ByteBuffer {
+        val buffer = ByteBuffer.allocateDirect(4 * INPUT_SIZE * INPUT_SIZE * NUM_CHANNELS)
+        buffer.order(ByteOrder.nativeOrder())
+        val pixels = IntArray(INPUT_SIZE * INPUT_SIZE)
+        bitmap.getPixels(pixels, 0, INPUT_SIZE, 0, 0, INPUT_SIZE, INPUT_SIZE)
+        for (pixel in pixels) {
+            buffer.putFloat(((pixel shr 16) and 0xFF) / 127.5f - 1f)
+            buffer.putFloat(((pixel shr 8)  and 0xFF) / 127.5f - 1f)
+            buffer.putFloat((pixel          and 0xFF) / 127.5f - 1f)
+        }
+        return buffer
+    }
+
+    private fun buildDiagnosis(classIndex: Int, confidence: Float): PlantDiagnosis {
+        return try {
+            val entry    = remedyData.getJSONObject(classIndex.toString())
+            val severity = when (entry.getString("severity")) {
+                "none"     -> RiskLevel.LOW
+                "medium"   -> RiskLevel.MODERATE
+                "high",
+                "critical" -> RiskLevel.HIGH
+                else       -> RiskLevel.MODERATE
+            }
+            PlantDiagnosis(
+                diseaseName      = entry.getString("disease_name"),
+                diseaseNameHindi = entry.getString("disease_name_hindi"),
+                confidence       = confidence,
+                remedy           = entry.getString("remedy"),
+                remedyHindi      = entry.getString("remedy_hindi"),
+                dosage           = entry.getString("dosage"),
+                dosageHindi      = entry.getString("dosage_hindi"),
+                severity         = severity
+            )
+        } catch (e: Exception) {
+            PlantDiagnosis(
+                diseaseName      = labels.getOrElse(classIndex) { "Unknown Disease" },
+                diseaseNameHindi = "अज्ञात रोग",
+                confidence       = confidence,
+                remedy           = "Please consult an agricultural expert.",
+                remedyHindi      = "कृपया कृषि विशेषज्ञ से परामर्श करें।",
+                dosage           = "N/A",
+                dosageHindi      = "लागू नहीं",
+                severity         = RiskLevel.MODERATE
+            )
+        }
+    }
+
+    private fun fallbackDiagnosis() = PlantDiagnosis(
+        diseaseName      = "Scan Failed",
+        diseaseNameHindi = "स्कैन विफल",
+        confidence       = 0f,
+        remedy           = "Could not capture image. Please try again.",
+        remedyHindi      = "चित्र कैप्चर नहीं हो सका। कृपया पुनः प्रयास करें।",
+        dosage           = "N/A",
+        dosageHindi      = "लागू नहीं",
+        severity         = RiskLevel.LOW
+    )
+
+    fun isModelLoaded(): Boolean = true
+
+    fun close() = interpreter.close()
+
+    private fun loadModelFile(): java.nio.MappedByteBuffer {
+        val fd     = context.assets.openFd(MODEL_FILENAME)
+        val stream = FileInputStream(fd.fileDescriptor)
+        return stream.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength)
+    }
+
+    private fun loadLabels(): List<String> =
+        context.assets.open(LABELS_FILENAME).bufferedReader().readLines().filter { it.isNotBlank() }
+
+    private fun loadRemedyData(): JSONObject {
+        val json = context.assets.open(REMEDY_FILENAME).bufferedReader().use { it.readText() }
+        return JSONObject(json)
+    }
 
     companion object {
-        private const val MODEL_FILENAME = "plant_disease_model.tflite"
-        private const val LABELS_FILENAME = "plant_disease_labels.txt"
-        private const val INPUT_SIZE = 224
+        const val MODEL_FILENAME  = "fasaldoc.tflite"
+        const val LABELS_FILENAME = "labels.txt"
+        const val REMEDY_FILENAME = "disease_remedy.json"
+        const val INPUT_SIZE      = 224
+        const val NUM_CLASSES     = 38
+        const val NUM_CHANNELS    = 3
     }
 }

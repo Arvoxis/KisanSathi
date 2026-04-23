@@ -13,40 +13,71 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kisansathi.app.data.network.ApiClient
+import com.kisansathi.app.data.network.RiskScoreRequest
 import com.kisansathi.app.domain.model.CropRisk
 import com.kisansathi.app.ui.components.*
 import com.kisansathi.app.ui.theme.*
+import kotlinx.coroutines.launch
+
+private data class CropEntry(
+    val name: String,
+    val nameHindi: String,
+    val season: String,
+    val label: String       // display label on chip
+)
+
+private val CROPS = listOf(
+    CropEntry("Rice",    "धान",      "kharif", "Rice"),
+    CropEntry("Wheat",   "गेहूं",    "rabi",   "Wheat"),
+    CropEntry("Cotton",  "कपास",     "kharif", "Cotton"),
+    CropEntry("Soybean", "सोयाबीन",  "kharif", "Soybean")
+)
+
+// Fallback scores if backend is unreachable
+private val FALLBACK = listOf(
+    CropRisk(42, 65, 35, 48, 20, "Rice (Kharif)",    "धान (खरीफ)"),
+    CropRisk(28, 30, 25, 35, 22, "Wheat (Rabi)",     "गेहूं (रबी)"),
+    CropRisk(58, 45, 70, 55, 62, "Cotton (Kharif)",  "कपास (खरीफ)"),
+    CropRisk(45, 40, 55, 42, 43, "Soybean (Kharif)", "सोयाबीन (खरीफ)")
+)
 
 @Composable
 fun CropRiskScreen(onBack: () -> Unit) {
-    // Demo crop risk data
-    val cropRisk = remember {
-        CropRisk(
-            overallScore = 42,
-            weatherRisk = 65,
-            marketRisk = 35,
-            pestRisk = 48,
-            soilRisk = 20,
-            cropName = "Rice (Kharif)",
-            cropNameHindi = "धान (खरीफ)"
-        )
-    }
-
-    val selectedCrops = remember {
-        listOf("Rice", "Wheat", "Cotton", "Soybean")
-    }
     var selectedCrop by remember { mutableStateOf(0) }
+    var currentRisk  by remember { mutableStateOf(FALLBACK[0]) }
+    var isLoading    by remember { mutableStateOf(false) }
+    var errorMsg     by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
-    val riskData = remember {
-        listOf(
-            CropRisk(42, 65, 35, 48, 20, "Rice (Kharif)", "धान (खरीफ)"),
-            CropRisk(28, 30, 25, 35, 22, "Wheat (Rabi)", "गेहूं (रबी)"),
-            CropRisk(58, 45, 70, 55, 62, "Cotton (Kharif)", "कपास (खरीफ)"),
-            CropRisk(45, 40, 55, 42, 43, "Soybean (Kharif)", "सोयाबीन (खरीफ)")
-        )
+    fun fetchRisk(index: Int) {
+        val entry = CROPS[index]
+        scope.launch {
+            isLoading = true
+            errorMsg  = null
+            try {
+                val resp = ApiClient.service.getRiskScore(
+                    RiskScoreRequest(crop = entry.name, district = "pune", season = entry.season)
+                )
+                currentRisk = CropRisk(
+                    overallScore  = resp.overall_score,
+                    weatherRisk   = resp.breakdown.weather_risk,
+                    marketRisk    = resp.breakdown.market_risk,
+                    pestRisk      = resp.breakdown.pest_risk,
+                    soilRisk      = resp.breakdown.soil_risk,
+                    cropName      = "${entry.name} (${entry.season.replaceFirstChar { it.uppercaseChar() }})",
+                    cropNameHindi = entry.nameHindi
+                )
+            } catch (e: Exception) {
+                currentRisk = FALLBACK[index]
+                errorMsg    = "Live risk score unavailable — showing estimated data"
+            }
+            isLoading = false
+        }
     }
 
-    val currentRisk = riskData[selectedCrop]
+    // Load first crop on start
+    LaunchedEffect(Unit) { fetchRisk(0) }
 
     Column(
         modifier = Modifier
@@ -62,7 +93,7 @@ fun CropRiskScreen(onBack: () -> Unit) {
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Crop selector
+            // Crop selector chips
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -70,16 +101,17 @@ fun CropRiskScreen(onBack: () -> Unit) {
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    selectedCrops.forEachIndexed { index, crop ->
+                    CROPS.forEachIndexed { index, crop ->
                         FilterChip(
                             selected = selectedCrop == index,
-                            onClick = { selectedCrop = index },
-                            label = { Text(crop, fontSize = 13.sp) },
+                            onClick = {
+                                selectedCrop = index
+                                fetchRisk(index)
+                            },
+                            label = { Text(crop.label, fontSize = 13.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = PrimaryGreen,
                                 selectedLabelColor = Color.White
@@ -90,22 +122,31 @@ fun CropRiskScreen(onBack: () -> Unit) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Main gauge
-            RiskGauge(
-                score = currentRisk.overallScore,
-                label = currentRisk.cropName,
-                size = 220
-            )
+            // Error / loading
+            if (errorMsg != null) {
+                Text(
+                    text = "⚠️ $errorMsg",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFFFFF9C4), RoundedCornerShape(8.dp))
+                        .padding(10.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
+            if (isLoading) {
+                CircularProgressIndicator(color = PrimaryGreen, modifier = Modifier.size(40.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            // Gauge
+            RiskGauge(score = currentRisk.overallScore, label = currentRisk.cropName, size = 220)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = currentRisk.cropNameHindi,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
-            )
-
+            Text(currentRisk.cropNameHindi, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
             Spacer(modifier = Modifier.height(32.dp))
 
             // Breakdown card
@@ -115,22 +156,16 @@ fun CropRiskScreen(onBack: () -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     SectionHeader(title = "Risk Breakdown", emoji = "📊")
                     Spacer(modifier = Modifier.height(16.dp))
-
                     RiskBreakdownBar(label = "🌦 Weather Risk", score = currentRisk.weatherRisk)
                     Spacer(modifier = Modifier.height(16.dp))
-
-                    RiskBreakdownBar(label = "📈 Market Risk", score = currentRisk.marketRisk)
+                    RiskBreakdownBar(label = "📈 Market Risk",  score = currentRisk.marketRisk)
                     Spacer(modifier = Modifier.height(16.dp))
-
-                    RiskBreakdownBar(label = "🐛 Pest Risk", score = currentRisk.pestRisk)
+                    RiskBreakdownBar(label = "🐛 Pest Risk",    score = currentRisk.pestRisk)
                     Spacer(modifier = Modifier.height(16.dp))
-
-                    RiskBreakdownBar(label = "🧪 Soil Risk", score = currentRisk.soilRisk)
+                    RiskBreakdownBar(label = "🧪 Soil Risk",    score = currentRisk.soilRisk)
                 }
             }
 
@@ -146,7 +181,6 @@ fun CropRiskScreen(onBack: () -> Unit) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     SectionHeader(title = "Recommendations", emoji = "💡")
                     Spacer(modifier = Modifier.height(8.dp))
-
                     val recommendations = when {
                         currentRisk.overallScore > 60 -> listOf(
                             "Consider diversifying crops to reduce risk",
@@ -167,18 +201,10 @@ fun CropRiskScreen(onBack: () -> Unit) {
                             "Good time for planning next season"
                         )
                     }
-
                     recommendations.forEach { rec ->
-                        Row(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
+                        Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
                             Text("✅ ", fontSize = 14.sp)
-                            Text(
-                                text = rec,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = OnBackgroundLight
-                            )
+                            Text(rec, style = MaterialTheme.typography.bodyMedium, color = OnBackgroundLight)
                         }
                     }
                 }
