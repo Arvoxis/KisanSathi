@@ -209,14 +209,3 @@ Screen (Compose) → ViewModel → Repository → API Service (new) / Room (exis
 
 ---
 
-## Demo Flow (3 screens)
-1. **Home** → tap "FasalDoc" card
-2. **FasalDocScreen** → point camera at leaf → tap → get Hindi diagnosis + voice readback + risk gauge
-3. **CropRiskScreen** → see risk breakdown by crop
-
----
-
-## Contact / Ownership
-- ML model training: `Fasaldoc/` and `CropSug/` notebooks
-- Backend: `ChunniMunni_temp/backend/`
-- Android app: `KisanSathiApp/`
