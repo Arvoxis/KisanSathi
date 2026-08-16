@@ -1,211 +1,39 @@
-# KisanSathi 🌾
-**FantomCode 2026** | Offline-first AI crop disease detection + risk scoring for Indian farmers
+# KisanSathi
 
----
+An agricultural advisory platform that helps farmers identify crop diseases and choose suitable crops, built to work offline first for areas with limited connectivity.
 
-## Repo Structure
+## Overview
 
-```
-KisanSathi/
-├── ChunniMunni_temp/
-│   └── backend/               ← FastAPI backend (Python)
-│       ├── main.py
-│       ├── data/
-│       │   ├── disease_remedy.json
-│       │   ├── pest_probability.json
-│       │   └── soil_suitability.json
-│       └── federated/
-│           ├── federated_sim.py
-│           └── requirements.txt
-├── KisanSathiApp/             ← Native Android app (Kotlin + Jetpack Compose)
-│   └── app/src/main/
-│       ├── assets/
-│       │   ├── fasaldoc.tflite        (2.8 MB — MobileNetV2, 38 PlantVillage classes)
-│       │   ├── crop_model_int8.tflite (8 KB — crop suggestion, 22 classes)
-│       │   ├── disease_remedy.json    (offline disease lookup)
-│       │   └── labels.txt
-│       └── java/com/kisansathi/app/
-│           ├── ml/PlantDiagnosisEngine.kt
-│           └── ui/screens/
-├── Fasaldoc/                  ← Model training notebooks + exported .tflite
-├── CropSug/                   ← Crop suggestion model
-└── RiskScore/                 ← Risk score research/notes
-```
+KisanSathi puts practical machine learning in a farmer's hands. A user can photograph a leaf to identify a disease, get a crop recommendation based on soil and local conditions, and receive a simple risk score, all without a constant internet connection.
 
----
+## Features
 
-## Backend Setup (for the backend team)
+- **FasalDoc disease scanner:** a MobileNetV2 classifier fine tuned on the PlantVillage dataset across 38 disease classes, identifying crop diseases from a single leaf photo
+- **On device inference:** the model is exported to TensorFlow Lite so classification runs locally with no server round trip
+- **Crop recommendation:** a Random Forest model that suggests suitable crops from soil, rainfall, season, and location inputs
+- **Risk scoring:** a weighted, statistically normalized score from 0 to 100 that returns ranked, reasoned suggestions rather than a single opaque answer
+- **Built for the Indian farming context,** around the real constraints of low connectivity and low end devices
 
-### Prerequisites
-- Python 3.10+
-- pip
+## Model performance
 
-### Install & Run
+FasalDoc reaches roughly 92 percent validation accuracy across 38 PlantVillage classes. Numbers come from the training runs in this repository, so re run the notebooks to reproduce them.
+
+## Tech stack
+
+Python, TensorFlow, Keras, TensorFlow Lite, scikit-learn, Pandas, NumPy, Jupyter
+
+## Getting started
 
 ```bash
-cd ChunniMunni_temp/backend
-pip install fastapi uvicorn python-dotenv requests
-
-# Start the server (accessible on LAN)
-python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
-
-### Environment Variables
-Create `ChunniMunni_temp/backend/.env`:
-```
-WEATHER_KEY=634d8c3318602aa71ad383cdca6d98d9
-```
-(OpenWeatherMap free-tier key — replace with your own for production)
-
-### API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/` | Health check |
-| GET | `/weather/{city}` | 24h forecast + alerts for any Indian city |
-| GET | `/market/{district}` | Mandi prices for pune/wardha/nagpur/nashik/aurangabad |
-| POST | `/risk-score` | Weighted crop risk score (0–100) |
-
-#### `GET /weather/{city}`
-**Example:** `GET /weather/pune`
-```json
-{
-  "city": "pune",
-  "forecasts": [
-    {
-      "datetime": "2026-04-11 12:00:00",
-      "temp_c": 36.2,
-      "humidity": 42,
-      "description": "clear sky",
-      "rain_mm": 0,
-      "wind_kmh": 14.4
-    }
-  ],
-  "alerts": ["No weather risks detected. Conditions look good."]
-}
-```
-
-#### `GET /market/{district}`
-**Example:** `GET /market/pune`
-```json
-[
-  {"crop": "Soybean", "price_today": 4800, "price_last_week": 4600, "unit": "per quintal"},
-  {"crop": "Cotton",  "price_today": 7200, "price_last_week": 7500, "unit": "per quintal"}
-]
-```
-
-#### `POST /risk-score`
-**Request body:**
-```json
-{
-  "crop": "Rice",
-  "district": "pune",
-  "season": "kharif"
-}
-```
-**Response:**
-```json
-{
-  "crop": "Rice",
-  "district": "pune",
-  "season": "kharif",
-  "overall_score": 47,
-  "color_band": "yellow",
-  "band_label": "Moderate Risk",
-  "explanation": "Weather conditions are the primary driver of risk for Rice in Pune this kharif season.",
-  "breakdown": {
-    "weather_risk": 60,
-    "market_risk": 35,
-    "pest_risk": 50,
-    "soil_risk": 30
-  }
-}
-```
-- `color_band`: `"green"` (0–40) | `"yellow"` (41–70) | `"red"` (71–100)
-- `season` must be one of: `kharif`, `rabi`, `zaid`
-
----
-
-### Federated Learning Simulation (demo only)
-
-```bash
-cd ChunniMunni_temp/backend/federated
+git clone https://github.com/Arvoxis/KisanSathi.git
+cd KisanSathi
 pip install -r requirements.txt
-python federated_sim.py --rounds 3
-# Outputs accuracy_graph.png
 ```
 
----
+Open the notebooks to explore training and evaluation, or load the exported `.tflite` model for inference. Please confirm exact file paths and run steps against the current repository layout.
 
-## Android App Setup (for the app team)
+## Roadmap
 
-### Minimum SDK
-- `minSdk 24` (Android 7.0), `targetSdk 34`, `compileSdk 34`
-- Language: Kotlin + Jetpack Compose + Material 3
-
-### Build
-```bash
-cd KisanSathiApp
-./gradlew assembleDebug
-```
-
-### Wiring the Backend API
-
-The app currently uses **static/hardcoded data** in these screens. Replace with live API calls:
-
-#### 1. Backend Base URL
-Add to `KisanSathiApp/app/src/main/res/values/strings.xml` (or a `Constants.kt`):
-```kotlin
-const val BASE_URL = "http://<BACKEND_HOST>:8000/"
-// For emulator: "http://10.0.2.2:8000/"
-// For physical device on same LAN: "http://<laptop-IP>:8000/"
-```
-
-#### 2. `WeatherScreen.kt` → `GET /weather/{city}`
-- Currently: static hardcoded `WeatherDay` list from Room DB
-- Needs: call `GET /weather/{city}` and map `forecasts[]` + `alerts[]` into `WeatherDay` / `WeatherAlert` domain objects
-- Suggested approach: add a `WeatherApiService` (Retrofit or ktor-client), call from a `WeatherViewModel`
-
-#### 3. `MarketScreen.kt` → `GET /market/{district}`
-- Currently: static prices from Room DB
-- Needs: call `GET /market/{district}`, map to `MarketPrice` domain objects
-- `district` can come from user settings/selected location
-
-#### 4. `CropRiskScreen.kt` → `POST /risk-score`
-- Currently: 4 hardcoded `CropRisk` objects
-- Needs: call `POST /risk-score` with `{ crop, district, season }` when user selects a crop
-- Map `overall_score` → `CropRisk.overallScore`, `breakdown.*` → individual risk fields
-- `color_band` already maps to the existing `RiskGauge` green/yellow/red logic
-
-#### 5. `FasalDocScreen.kt` — runs fully offline (no change needed)
-- TFLite inference via `PlantDiagnosisEngine.kt`
-- Hindi TTS readback already wired
-- Uses `disease_remedy.json` from assets
-
-#### Recommended HTTP client
-Retrofit is already a natural fit given the existing architecture. Add to `build.gradle.kts`:
-```kotlin
-implementation("com.squareup.retrofit2:retrofit:2.11.0")
-implementation("com.squareup.retrofit2:converter-gson:2.11.0")
-```
-
-#### Data flow pattern (existing pattern in the app)
-```
-Screen (Compose) → ViewModel → Repository → API Service (new) / Room (existing)
-```
-`Repositories.kt` already has `WeatherRepository`, `MarketRepository` etc. — add a `remote` data source alongside the existing `local` one.
-
----
-
-## Key Assets
-
-| File | Location | Notes |
-|------|----------|-------|
-| `fasaldoc.tflite` | `app/src/main/assets/` | MobileNetV2, 224×224 FLOAT32, 38 classes |
-| `crop_model_int8.tflite` | `app/src/main/assets/` | INT8 quantized, 22 crop classes |
-| `disease_remedy.json` | `app/src/main/assets/` + `backend/data/` | Keyed 0–37, English + Hindi |
-| `pest_probability.json` | `backend/data/` | crop × season risk table |
-| `soil_suitability.json` | `backend/data/` | district × crop suitability |
-
----
-
+- Multi language interface for wider regional access
+- Weather and market price integration
+- Expanding the dataset beyond PlantVillage to field captured images
