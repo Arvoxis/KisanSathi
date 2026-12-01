@@ -17,7 +17,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-WEATHER_KEY = "634d8c3318602aa71ad383cdca6d98d9"
+WEATHER_KEY = os.getenv("OPENWEATHER_API_KEY", "")
 
 # Load static lookup tables once at startup
 BASE_DIR = os.path.dirname(__file__)

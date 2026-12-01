@@ -1,64 +1,41 @@
-<<<<<<< HEAD
-# ── macOS artifacts ─────────────────────────────────────────────────────────
+# macOS / OS / editor
 __MACOSX/
-.DS_Store
-
-# ── Python ──────────────────────────────────────────────────────────────────
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-*.egg-info/
-dist/
-build/
-.venv/
-venv/
-.env
-
-# ── Large training artifacts (use the exported .tflite instead) ─────────────
-Fasaldoc/fasaldoc_final.keras
-CropSug/model.keras
-CropSug/label_encoder.pkl
-CropSug/Crop_recommendation.csv
-Fasaldoc/Disease_CNN.ipynb
-CropSug/Crop_Suggestion.ipynb
-
-# ── Android build outputs ────────────────────────────────────────────────────
-KisanSathiApp/.gradle/
-KisanSathiApp/app/build/
-KisanSathiApp/build/
-KisanSathiApp/local.properties
-*.iml
-.idea/
-
-# ── Expo / Node (preview only, not part of the native app) ──────────────────
-KisanSathiApp/expo-preview/node_modules/
-KisanSathiApp/expo-preview/.expo/
-
-# ── Federated learning outputs ───────────────────────────────────────────────
-ChunniMunni_temp/backend/federated/accuracy_graph.png
-=======
-# Local environment files
-.env
-backend/.env
-
-# Virtual environments
-venv/
-backend/venv/
-.venv/
-
-# Python cache and build artifacts
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
-
-# OS/editor files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
->>>>>>> f78dcee12a630d36c752d265971be7f9a4bfe947
+*.iml
+
+# Local environment and tool settings
+.env
+backend/.env
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+.venv/
+venv/
+backend/venv/
+
+# Large training artifacts (use the exported .tflite instead)
+Fasaldoc/fasaldoc_final.keras
+Fasaldoc/Disease_CNN.ipynb
+
+# Android build outputs
+KisanSathiApp/.gradle/
+KisanSathiApp/app/build/
+KisanSathiApp/build/
+KisanSathiApp/local.properties
+
+# Expo / Node (preview only, not part of the native app)
+KisanSathiApp/expo-preview/node_modules/
+KisanSathiApp/expo-preview/.expo/
+
+# Federated learning outputs
+backend/federated/accuracy_graph.png
