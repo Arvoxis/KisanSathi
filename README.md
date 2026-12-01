@@ -1,39 +1,77 @@
+<div align="center">
+
 # KisanSathi
 
-An agricultural advisory platform that helps farmers identify crop diseases and choose suitable crops, built to work offline first for areas with limited connectivity.
+**Offline-first crop advisory for Indian farmers: disease scanning, crop suggestions and a risk score, all on the phone.**
 
-## Overview
+![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-4285F4?logo=jetpackcompose&logoColor=white)
+![TensorFlow Lite](https://img.shields.io/badge/TFLite-on--device-FF6F00?logo=tensorflow&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![FantomCode](https://img.shields.io/badge/FantomCode_2026-AgriTech-2E7D32)
 
-KisanSathi puts practical machine learning in a farmer's hands. A user can photograph a leaf to identify a disease, get a crop recommendation based on soil and local conditions, and receive a simple risk score, all without a constant internet connection.
+</div>
 
-## Features
+---
 
-- **FasalDoc disease scanner:** a MobileNetV2 classifier fine tuned on the PlantVillage dataset across 38 disease classes, identifying crop diseases from a single leaf photo
-- **On device inference:** the model is exported to TensorFlow Lite so classification runs locally with no server round trip
-- **Crop recommendation:** a Random Forest model that suggests suitable crops from soil, rainfall, season, and location inputs
-- **Risk scoring:** a weighted, statistically normalized score from 0 to 100 that returns ranked, reasoned suggestions rather than a single opaque answer
-- **Built for the Indian farming context,** around the real constraints of low connectivity and low end devices
+## What it is
 
-## Model performance
+An Android app for small and marginal farmers, built for low connectivity and low-end devices. After the
+first sync every feature works in airplane mode: the ML models run on the phone and the data lives in a
+local Room database.
 
-FasalDoc reaches roughly 92 percent validation accuracy across 38 PlantVillage classes. Numbers come from the training runs in this repository, so re run the notebooks to reproduce them.
+| Feature | What it does |
+|---|---|
+| **FasalDoc** | Photograph a leaf, get one of 38 PlantVillage disease classes plus a remedy, on device |
+| **Crop suggestion** | Recommends crops from soil N/P/K, temperature, humidity, pH and rainfall |
+| **Crop risk score** | 0–100 gauge combining weather, market, pest and soil risk |
+| **Fasal planner** | Side-by-side crop comparison for profit planning |
+| **Weather, market, schemes** | 7-day forecast with alerts, mandi prices, searchable government schemes |
+| **Kisan Sahayak** | Chat assistant with voice input |
 
-## Tech stack
+## Models
 
-Python, TensorFlow, Keras, TensorFlow Lite, scikit-learn, Pandas, NumPy, Jupyter
+| Model | Architecture | Ships as | Result |
+|---|---|---|---|
+| FasalDoc | MobileNetV2 fine-tuned on PlantVillage (38 classes) | `Fasaldoc/fasaldoc.tflite` | ~92% val accuracy |
+| Crop suggestion | Random Forest baseline, then a small Keras MLP for mobile | `CropSug/crop_model_int8.tflite` (INT8) | RF 99.3% test accuracy |
 
-## Getting started
+The crop model is trained in [`models/cropsuggestion/Crop_Suggestion.ipynb`](models/cropsuggestion/Crop_Suggestion.ipynb).
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| `KisanSathiApp/` | The Android app (Kotlin, Jetpack Compose, Room, CameraX, TFLite). See its [README](KisanSathiApp/README.md) |
+| `KisanSathiApp/expo-preview/` | Expo/React Native UI preview, not part of the native build |
+| `backend/` | FastAPI service for weather, market prices and the risk score |
+| `backend/federated/` | Federated learning simulation for FasalDoc |
+| `Fasaldoc/`, `CropSug/` | Exported `.tflite` models, labels and remedy maps |
+| `models/cropsuggestion/` | Crop model training notebook and dataset |
+| `logic.js`, `Govtschem.txt` | Government scheme matching logic and data |
+
+## Run it
+
+**Android app**: open `KisanSathiApp/` in Android Studio (JDK 17, SDK 34), or:
 
 ```bash
-git clone https://github.com/Arvoxis/KisanSathi.git
-cd KisanSathi
-pip install -r requirements.txt
+cd KisanSathiApp
+./gradlew installDebug
 ```
 
-Open the notebooks to explore training and evaluation, or load the exported `.tflite` model for inference. Please confirm exact file paths and run steps against the current repository layout.
+**Backend** (needs a free [OpenWeatherMap](https://openweathermap.org/api) key):
+
+```bash
+cd backend
+pip install -r requirements.txt
+cp .env.example .env          # then set OPENWEATHER_API_KEY
+uvicorn main:app --reload
+```
+
+API docs at http://localhost:8000/docs.
 
 ## Roadmap
 
-- Multi language interface for wider regional access
-- Weather and market price integration
-- Expanding the dataset beyond PlantVillage to field captured images
+- Regional language UI
+- Live mandi prices from Agmarknet / data.gov.in (currently sample data)
+- Field-captured images beyond PlantVillage
